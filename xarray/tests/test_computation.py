@@ -2079,6 +2079,21 @@ def test_autocov(n: int, dim: str | None, arrays) -> None:
     assert_allclose(actual, expected)
 
 
+def test_cov_weights_missing_coordinate() -> None:
+    # GH12232: coordinates present in the data but missing from the
+    # weights must not count towards the ddof adjustment
+    da_a = xr.DataArray([4.0, 6.0, 8.0], coords={"day": [1, 2, 3]})
+    da_b = xr.DataArray([1.0, 4.0, 8.0], coords={"day": [1, 2, 3]})
+    weights = xr.DataArray([1.0, 1.0], coords={"day": [1, 2]})
+
+    actual = xr.cov(da_a, da_b, dim="day", weights=weights)
+    expected = xr.cov(
+        da_a.sel(day=[1, 2]), da_b.sel(day=[1, 2]), dim="day", weights=weights
+    )
+    assert_allclose(actual, expected)
+    assert_allclose(actual, 3.0)
+
+
 def test_complex_cov() -> None:
     da = xr.DataArray([1j, -1j])
     actual = xr.cov(da, da)

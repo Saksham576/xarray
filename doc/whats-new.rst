@@ -125,6 +125,11 @@ Deprecations
 
 Bug Fixes
 ~~~~~~~~~
+- :py:func:`cov` no longer counts coordinates that are missing from
+  ``weights`` towards its degrees-of-freedom adjustment; the data and
+  weights are now aligned with an inner join before computing
+  (:issue:`12232`).
+  By `Saksham Tiwari <https://github.com/Saksham576>`_.
 - Defer NetCDF3 integer narrowing checks until data is written for both chunked
   and in-memory arrays, and avoid computing narrower integer arrays with
   time-like units while preparing the write (:issue:`10826`, :pull:`11669`).
